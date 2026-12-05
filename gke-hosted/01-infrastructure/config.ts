@@ -23,6 +23,9 @@ const dbDatabaseVersion = dbVersions[dbVersion];
 // Cloud SQL edition. Unset on 8.0, so existing instances see no diff; ENTERPRISE on 8.4, because Cloud SQL would
 // otherwise create a new 8.4 instance as ENTERPRISE_PLUS, which rejects shared-core tiers such as db-g1-small.
 const dbEdition = stackConfig.get("dbEdition") || (dbVersion === "8.0" ? undefined : "ENTERPRISE");
+if (dbEdition !== undefined && !["ENTERPRISE", "ENTERPRISE_PLUS"].includes(dbEdition)) {
+  throw new Error(`dbEdition must be ENTERPRISE or ENTERPRISE_PLUS; got "${dbEdition}"`);
+}
 const dbMaintenanceHour = stackConfig.getNumber("dbMaintenanceHour") || 3; // 3 AM
 
 export const config = {
