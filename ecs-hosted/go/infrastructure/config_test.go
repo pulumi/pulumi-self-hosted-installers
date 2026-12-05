@@ -21,7 +21,11 @@ func (m configMocks) NewResource(args pulumi.MockResourceArgs) (string, resource
 		m.resources[args.TypeToken] = append(m.resources[args.TypeToken], args.Inputs)
 		m.mu.Unlock()
 	}
-	return args.Name + "-id", args.Inputs, nil
+	state := args.Inputs.Copy()
+	if args.TypeToken == "aws:rds/parameterGroup:ParameterGroup" {
+		state["name"] = resource.NewStringProperty(args.Name)
+	}
+	return args.Name + "-id", state, nil
 }
 
 func (configMocks) Call(args pulumi.MockCallArgs) (resource.PropertyMap, error) {
@@ -90,8 +94,6 @@ func TestDbVersion(t *testing.T) {
 	}
 }
 
-// The Aurora engine version and parameter-group family must reach the cluster, the parameter group and every
-// instance, through newDatabaseArgs and NewDatabase.
 func TestDbVersionReachesResources(t *testing.T) {
 	setConfig(t, "8.4")
 	mocks := configMocks{mu: &sync.Mutex{}, resources: map[string][]resource.PropertyMap{}}
@@ -123,4 +125,10 @@ func TestDbVersionReachesResources(t *testing.T) {
 	check("aws:rds/cluster:Cluster", "engineVersion", want, 1)
 	check("aws:rds/clusterInstance:ClusterInstance", "engineVersion", want, 2)
 	check("aws:rds/parameterGroup:ParameterGroup", "family", "aurora-mysql8.4", 1)
+	pgName := "db-instance-options"
+	for _, inputs := range mocks.resources["aws:rds/clusterInstance:ClusterInstance"] {
+		if v := inputs["dbParameterGroupName"]; !v.IsString() || v.StringValue() != pgName {
+			t.Errorf("ClusterInstance.dbParameterGroupName = %v, want %q", v, pgName)
+		}
+	}
 }
