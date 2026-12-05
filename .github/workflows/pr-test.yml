@@ -21,14 +21,16 @@ jobs:
 
   test:
     # The 8.0 leg keeps the bare job name, which the master ruleset requires.
-    name: ${{ matrix.mysql == '8.0' && 'test' || format('test (mysql {0})', matrix.mysql) }}
+    name: ${{ matrix.check }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - mysql: '8.0'
+            check: test
             compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml'
           - mysql: '8.4'
+            check: test (mysql 8.4)
             compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml -f ./quickstart-docker-compose/all-in-one/docker-compose.mysql84.yml'
 
     runs-on: ubuntu-latest
