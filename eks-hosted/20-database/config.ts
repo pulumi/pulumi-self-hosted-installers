@@ -2,8 +2,7 @@ import * as pulumi from "@pulumi/pulumi";
 
 let pulumiConfig = new pulumi.Config();
 
-// Aurora engine version and parameter-group family for each MySQL major version. Changing dbVersion on an existing
-// cluster does not upgrade it; see "Upgrading MySQL" in the README.
+// Changing dbVersion on an existing cluster does not upgrade it; see "Upgrading MySQL" in the README.
 const dbVersions: Record<string, { engineVersion: string, family: string }> = {
     "8.0": { engineVersion: "8.0.mysql_aurora.3.12.0", family: "aurora-mysql8.0" },
     "8.4": { engineVersion: "8.4.mysql_aurora.8.4.12", family: "aurora-mysql8.4" },

@@ -210,11 +210,10 @@ type Database struct {
 }
 
 type DatabaseArgs struct {
-	vpcId             pulumi.String
-	isolatedSubnetIds pulumi.StringArrayInput
-	numberDbReplicas  int
-	instanceType      pulumi.String
-	// Aurora engine version and parameter-group family, e.g. "8.4.mysql_aurora.8.4.12" and "aurora-mysql8.4".
+	vpcId                pulumi.String
+	isolatedSubnetIds    pulumi.StringArrayInput
+	numberDbReplicas     int
+	instanceType         pulumi.String
 	engineVersion        string
 	parameterGroupFamily string
 	region               string
