@@ -15,7 +15,10 @@ Version ID | Date | K8s Version Supported | Note
 
 ## Prerequisites
 * K8s Cluster
-* MySQL 8.0 database server
+* MySQL 8.4 (recommended) or 8.0 database server
+  * MySQL 8.4 needs service image tag `20260922-5480-signed` or later. To move an existing server from 8.0 to 8.4,
+    upgrade the service image first, then upgrade the server with your provider's major version upgrade (for
+    example, an RDS blue/green deployment or in-place upgrade). The service needs no configuration change.
   * At least 20GB SSD storage space
   * A database user that has the following grants:
     * `GRANT ALL PRIVILEGES ON 'pulumi'.* TO 'pulumi'@'%'`

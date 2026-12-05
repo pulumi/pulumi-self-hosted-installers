@@ -2,6 +2,23 @@
 
 See `AGENTS.md` for running the stack and its tests.
 
+## MySQL version
+
+The all-in-one stack runs MySQL 8.0 unless you add `all-in-one/docker-compose.mysql84.yml` to switch it to 8.4:
+
+```bash
+./scripts/run-ee.sh -f ./all-in-one/docker-compose.yml -f ./all-in-one/docker-compose.mysql84.yml
+```
+
+For the standalone database started by `scripts/run-db-container.sh`, set `DEFAULT_DB_IMAGE=mysql:8.4`.
+
+Community MySQL 8.0 reached end of life on April 30, 2026 and gets no more security fixes, so use 8.4 for anything
+you keep. MySQL 8.4 needs service image tag `20260922-5480-signed` or later; the images pinned here already qualify.
+
+Switching an existing database is a one-way upgrade. On its first start against the 8.0 data, the 8.4 server
+upgrades the data directory in place, and 8.0 cannot read it afterwards. Take a `mysqldump` of the `pulumi`
+database before switching.
+
 ## Running images built from a pulumi-service checkout
 
 `docker-compose.override.yml` (and `all-in-one/docker-compose.override.yml`)
