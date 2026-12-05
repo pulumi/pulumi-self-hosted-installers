@@ -22,7 +22,10 @@ The following are requirements of this deployment option:
 - Virtual machine or physical server with Docker Engine installed
     - At least 2 CPU cores w/ 8 GB memory
     - At least 20GB SSD storage space
-- MySQL 8.0 database
+- MySQL 8.4 (recommended) or 8.0 database
+    - MySQL 8.4 needs service image tag `20260922-5480-signed` or later. To move an existing database from 8.0 to
+      8.4, upgrade the service image first, then upgrade the database with your provider's major version upgrade.
+      The service needs no configuration change.
     - At least 20GB SSD storage space
     - A databaser user that has the following grants:
         - `GRANT ALL PRIVILEGES ON 'pulumi'.* TO 'pulumi'@'%'`

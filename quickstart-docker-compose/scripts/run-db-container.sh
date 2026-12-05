@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # This script sets up a docker bridge network called pulumi-self-hosted-installers,
-# then starts a MySQL v5.7 container in that network.
+# then starts a MySQL container in that network (mysql:8.0 unless DEFAULT_DB_IMAGE is set, e.g. to mysql:8.4).
 # Lastly, it runs migrations against the MySQL instance running in the container.
 
 set -e
@@ -50,7 +50,7 @@ MYSQL_CONT=$(docker ps --filter "name=pulumi-db" --format "{{.ID}}")
 mkdir -p "${MYSQL_DATA_PATH}"
 
 if [ -z "${MYSQL_CONT:-}" ]; then
-    # Boot up a MySQL 8.0 database.
+    # Boot up the MySQL database.
     MYSQL_CONT=$(docker run \
         --name pulumi-db -p ${MYSQL_PORT}:3306 --rm -d \
         --network pulumi-self-hosted-installers \
