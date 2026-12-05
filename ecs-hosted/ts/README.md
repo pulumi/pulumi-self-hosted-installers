@@ -19,6 +19,7 @@ Version ID | Date | Note
 7 | 03/09/2026 | Add support for new env vars to enable V2 DB schema, and additional changes to bring installer up to date. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
 8 | 09/14/2026 | OpenSearch domain moved from 2.13 to 3.7. Existing installs must step the domain up through 2.19 out of band before running this version - see the OpenSearch upgrade section below.
 9 | 11/16/2026 | Opt-in private (internal-only) mode via `enablePrivateLoadBalancerAndLimitEgress` in all three projects, see [Private (internal-only) deployment](#private-internal-only-deployment). Off by default; existing installs are unchanged. The application project now also reads the documented `consoleDesiredNumberTasks` key (the misspelled `consoleDesirecNumberTasks` still works) and supports an optional `imagePrefix` for ECR pull-through caches. Fix: the OpenSearch master password now always contains an uppercase letter, a lowercase letter, a number and a special character (new installs could fail `CreateDomain`); existing passwords are kept. Fix: the API task role now has all four KMS actions the self-hosting docs require (ESC `pulumi env init` failed without `kms:Encrypt` and `kms:GenerateDataKey`). Opt-in `enableEngineEventsBucket` and `enableRegistryBuckets`, recommended for new installs.
+10 | 12/05/2026 | Adds the `dbVersion` setting to the infrastructure project, allowing Aurora MySQL 8.4. Existing installs stay on 8.0 until upgraded; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
 
 ## User Guides
 
@@ -126,6 +127,7 @@ isolatedSubnetIds - At least two isolated subnet ID
 commonName - Prefix for resource names (default is pulumiselfhosted)
 numberDbReplicas - Number of Aurora read replicas, 0 to 2 (default is 0)
 dbInstanceType - RDS Database Instance Type (default is db.t3.medium)
+dbVersion - Aurora MySQL major version, 8.0 or 8.4 (default is 8.0; see "Upgrading MySQL 8.0 -> 8.4" before changing it on an existing install)
 enableOpenSearch - Deploys an AWS OpenSearch Domain as part of the project
 openSearchInstanceType - AWS OpenSearch Instance Type (default is t3.medium.search)
 openSearchInstanceCount - AWS OpenSearch Instance Count (default is 2; must be at least the number of privateSubnetIds)
@@ -521,6 +523,50 @@ See the [pulumi login][pulumi-login-docs] docs for more details.
 
 - Update the application project's configuration file to point at the latest pulumi docker image tags (imageTag).
 - Run the **Deploy Pulumi** steps described above.
+
+## Upgrading MySQL 8.0 -> 8.4
+
+The `dbVersion` setting (in the infrastructure project) selects the Aurora MySQL major version: `8.0` (the default, engine
+`8.0.mysql_aurora.3.12.0`) or `8.4` (engine `8.4.mysql_aurora.8.4.12`). New installs should use `8.4`. Changing the setting
+on an existing install does not upgrade the cluster: Aurora major upgrades run outside Pulumi, and the stack is then
+brought in line with the result. Aurora MySQL version 3 (8.0) has standard support until April 30, 2028. See the
+[Aurora release calendar](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html).
+
+1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260922-5480-signed` or later. Older images
+   work against 8.0 but not 8.4. Deploy that tag or newer and check that the service is healthy before going on.
+1. **Take a snapshot** of the Aurora cluster. The upgrade cannot be undone. To roll back, restore the snapshot to a
+   new cluster.
+1. **Upgrade the cluster**, in one of two ways. Both keep the cluster's endpoints, so nothing else needs to change.
+   See [Aurora MySQL major version upgrades](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Updates.MajorVersionUpgrade.html).
+   - **In place.** The database is unavailable while the upgrade runs. `pulumi stack --show-ids` lists the
+     cluster's identifier.
+
+     ```bash
+     aws rds modify-db-cluster --db-cluster-identifier <cluster id> \
+       --engine-version 8.4.mysql_aurora.8.4.12 --allow-major-version-upgrade \
+       --db-cluster-parameter-group-name default.aurora-mysql8.4 \
+       --db-instance-parameter-group-name default.aurora-mysql8.4 \
+       --apply-immediately
+     ```
+
+   - **Blue/green deployment**, for a short switchover instead of the full upgrade time. AWS needs binary logging on
+     the source cluster, and the installer leaves the cluster on the default cluster parameter group, so first create a
+     custom `aurora-mysql8.0` DB cluster parameter group with `binlog_format=ROW`, attach it to the cluster, and reboot
+     the writer so it picks the group up. Pulumi doesn't set the cluster parameter group, so this causes no diff. Then
+     create the deployment with `--target-engine-version 8.4.mysql_aurora.8.4.12`,
+     `--target-db-cluster-parameter-group-name default.aurora-mysql8.4` and
+     `--target-db-parameter-group-name default.aurora-mysql8.4`, and switch over. Before the next step, delete the old
+     cluster and its instances, which AWS renamed with an `-old1` suffix. Those instances still use the installer's
+     8.0-family parameter group, which `pulumi up` can't delete while they exist. See
+     [creating a blue/green deployment](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/blue-green-deployments-creating.html).
+1. **Update the stack to match.** From the infrastructure project:
+   - `pulumi config set dbVersion 8.4`
+   - `pulumi refresh`, so the stack's state records the new engine version.
+   - `pulumi preview`. It should replace only the instance parameter group, which moves to the `aurora-mysql8.4`
+     family, and update the cluster instances to use it. It must **not** replace the cluster or its instances.
+     Those are `protect`ed, so Pulumi would refuse anyway, but if the preview shows a replacement, stop and contact
+     Pulumi support.
+   - `pulumi up`
 
 ## Upgrading OpenSearch 2.x -> 3.7
 
