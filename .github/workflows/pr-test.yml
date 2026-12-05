@@ -56,6 +56,7 @@ jobs:
           PULUMI_LICENSE_KEY: ${{ steps.esc-secrets.outputs.PULUMI_LICENSE_KEY }}
         with:
           compose-args: ${{ matrix.compose-args }}
+          expected-mysql-version: ${{ matrix.mysql }}
 
       - name: Upload service log as artifact
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
