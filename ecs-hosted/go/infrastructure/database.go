@@ -60,7 +60,7 @@ func NewDatabase(ctx *pulumi.Context, name string, args *DatabaseArgs, opts ...p
 	}
 
 	engine := "aurora-mysql"
-	engineVersion := "8.0.mysql_aurora.3.12.0"
+	engineVersion := args.engineVersion
 
 	clusterOpts := append(options, pulumi.Protect(true))
 	cluster, err := rds.NewCluster(ctx, ToCommonName(name, "aurora-cluster"), &rds.ClusterArgs{
@@ -85,7 +85,7 @@ func NewDatabase(ctx *pulumi.Context, name string, args *DatabaseArgs, opts ...p
 
 	// Enable the general and slow query logs and write them to files on the RDS instance.
 	parameterGroup, err := rds.NewParameterGroup(ctx, ToCommonName(name, "instance-options"), &rds.ParameterGroupArgs{
-		Family: pulumi.String("aurora-mysql8.0"),
+		Family: pulumi.String(args.parameterGroupFamily),
 		Parameters: rds.ParameterGroupParameterArray{
 			&rds.ParameterGroupParameterArgs{
 				Name:  pulumi.String("slow_query_log"),
@@ -214,5 +214,8 @@ type DatabaseArgs struct {
 	isolatedSubnetIds pulumi.StringArrayInput
 	numberDbReplicas  int
 	instanceType      pulumi.String
-	region            string
+	// Aurora engine version and parameter-group family, e.g. "8.4.mysql_aurora.8.4.12" and "aurora-mysql8.4".
+	engineVersion        string
+	parameterGroupFamily string
+	region               string
 }

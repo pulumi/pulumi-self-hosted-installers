@@ -22,6 +22,8 @@ export = async () => {
         isolatedSubnetIds: config.isolatedSubnetIds,
         numberDbReplicas: config.numberDbReplicas,
         instanceType: config.dbInstanceType,
+        engineVersion: config.dbEngineVersion,
+        parameterGroupFamily: config.dbParameterGroupFamily,
         region: config.region
     }, {
         providers
