@@ -17,7 +17,9 @@ you keep. MySQL 8.4 needs service image tag `20260922-5480-signed` or later; the
 
 Switching an existing database is a one-way upgrade. On its first start against the 8.0 data, the 8.4 server
 upgrades the data directory in place, and 8.0 cannot read it afterwards. Take a `mysqldump` of the `pulumi`
-database before switching.
+database before switching. In the all-in-one stack, that data lives in the `db` container's own Docker volume, not
+under `PULUMI_DATA_PATH`. Recreating the container with the 8.4 image keeps that volume, but `docker compose down`
+followed by `up` starts from an empty database.
 
 ## Running images built from a pulumi-service checkout
 
