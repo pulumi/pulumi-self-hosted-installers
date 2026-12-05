@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
@@ -71,7 +72,7 @@ func TestDbVersion(t *testing.T) {
 				got.DbEngineVersion, got.DbParameterGroupFamily, c.engineVersion, c.family)
 		}
 	}
-	if _, err := newConfigWith(t, "9.0"); err == nil {
-		t.Error("dbVersion=9.0: expected an error")
+	if _, err := newConfigWith(t, "9.0"); err == nil || !strings.Contains(err.Error(), "dbVersion must be") {
+		t.Errorf("dbVersion=9.0: want a dbVersion validation error, got %v", err)
 	}
 }

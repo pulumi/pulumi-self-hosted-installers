@@ -53,7 +53,7 @@ China regions, IAM policy ARNs use different prefixes:
 
 - Format: `go fmt ./...`
 - Vet: `go vet ./...`
-- Unit tests: `go test ./common/` (tests ARN partition logic)
+- Unit tests: `go test ./common/ ./infrastructure/` (ARN partition logic, infrastructure config)
 - DNS stage: `cd dns && go test ./...`
 
 ## Forbidden actions
@@ -73,7 +73,7 @@ China regions, IAM policy ARNs use different prefixes:
 | Changed | Run |
 | --- | --- |
 | Any `.ts` file | `tsc --noEmit` from that stage directory, and `npm test` from `ts/` |
-| Any `.go` file | `go fmt ./... && go vet ./... && go test ./common/` from `ecs-hosted/go/` |
+| Any `.go` file | `go fmt ./... && go vet ./... && go test ./common/ ./infrastructure/` from `ecs-hosted/go/` |
 | `go/common/utils.go` | `go test ./common/` from `ecs-hosted/go/` (ARN partition tests) |
 | `go/go.mod` | `go mod tidy` and commit `go.sum` |
 | `go/dns/go.mod` | `cd dns && go mod tidy` and commit `dns/go.sum` |
