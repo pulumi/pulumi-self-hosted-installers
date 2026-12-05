@@ -207,7 +207,9 @@ Cloud SQL takes a backup before and after the upgrade. To roll back, restore the
    * `pulumi up`. Cloud SQL runs the upgrade as part of this update.
 
 On 8.4 the installer sets the instance's edition to `ENTERPRISE`. Cloud SQL would otherwise create a new 8.4 instance
-as Enterprise Plus, which does not offer shared-core tiers such as the default `db-g1-small`.
+as Enterprise Plus, which does not offer shared-core tiers such as the default `db-g1-small`. If your instance already
+runs Enterprise Plus, run `pulumi config set dbEdition ENTERPRISE_PLUS` before upgrading, or the upgrade's preview will
+also show an edition change.
 
 ## Destroying the stacks
 
