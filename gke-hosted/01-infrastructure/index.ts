@@ -23,6 +23,7 @@ const database = new db.Database(config.resourceNamePrefix, {
     vpcId: network.networkId,
     dbInstanceType: config.dbInstanceType,
     databaseVersion: config.dbDatabaseVersion,
+    edition: config.dbEdition,
     dbUser: config.dbUser,
     enableGeneralLog: config.dbEnableGeneralLog,
     backupRetentionDays: config.dbBackupRetentionDays,

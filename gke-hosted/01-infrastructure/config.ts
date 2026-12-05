@@ -20,6 +20,9 @@ if (!Object.prototype.hasOwnProperty.call(dbVersions, dbVersion)) {
   throw new Error(`dbVersion must be one of ${Object.keys(dbVersions).join(", ")}; got "${dbVersion}"`);
 }
 const dbDatabaseVersion = dbVersions[dbVersion];
+// Cloud SQL edition. Unset on 8.0, so existing instances see no diff; ENTERPRISE on 8.4, because Cloud SQL would
+// otherwise create a new 8.4 instance as ENTERPRISE_PLUS, which rejects shared-core tiers such as db-g1-small.
+const dbEdition = stackConfig.get("dbEdition") || (dbVersion === "8.0" ? undefined : "ENTERPRISE");
 const dbMaintenanceHour = stackConfig.getNumber("dbMaintenanceHour") || 3; // 3 AM
 
 export const config = {
@@ -28,6 +31,7 @@ export const config = {
   resourceNamePrefix,
   dbInstanceType,
   dbDatabaseVersion,
+  dbEdition,
   dbUser,
   dbEnableGeneralLog,
   dbBackupRetentionDays,
