@@ -3,15 +3,24 @@ package main
 import (
 	"encoding/json"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-type configMocks struct{}
+type configMocks struct {
+	mu        *sync.Mutex
+	resources map[string][]resource.PropertyMap
+}
 
-func (configMocks) NewResource(args pulumi.MockResourceArgs) (string, resource.PropertyMap, error) {
+func (m configMocks) NewResource(args pulumi.MockResourceArgs) (string, resource.PropertyMap, error) {
+	if m.mu != nil {
+		m.mu.Lock()
+		m.resources[args.TypeToken] = append(m.resources[args.TypeToken], args.Inputs)
+		m.mu.Unlock()
+	}
 	return args.Name + "-id", args.Inputs, nil
 }
 
@@ -24,7 +33,7 @@ func (configMocks) Call(args pulumi.MockCallArgs) (resource.PropertyMap, error) 
 	return args.Args, nil
 }
 
-func newConfigWith(t *testing.T, dbVersion string) (*ConfigValues, error) {
+func setConfig(t *testing.T, dbVersion string) {
 	t.Helper()
 	cfg := map[string]string{
 		"aws:region":                       "us-west-2",
@@ -41,10 +50,14 @@ func newConfigWith(t *testing.T, dbVersion string) (*ConfigValues, error) {
 		t.Fatal(err)
 	}
 	t.Setenv("PULUMI_CONFIG", string(raw))
+}
 
+func newConfigWith(t *testing.T, dbVersion string) (*ConfigValues, error) {
+	t.Helper()
+	setConfig(t, dbVersion)
 	var got *ConfigValues
 	var cfgErr error
-	err = pulumi.RunErr(func(ctx *pulumi.Context) error {
+	err := pulumi.RunErr(func(ctx *pulumi.Context) error {
 		got, cfgErr = NewConfig(ctx)
 		return nil
 	}, pulumi.WithMocks("infrastructure", "test", configMocks{}))
@@ -75,4 +88,39 @@ func TestDbVersion(t *testing.T) {
 	if _, err := newConfigWith(t, "9.0"); err == nil || !strings.Contains(err.Error(), "dbVersion must be") {
 		t.Errorf("dbVersion=9.0: want a dbVersion validation error, got %v", err)
 	}
+}
+
+// The Aurora engine version and parameter-group family must reach the cluster, the parameter group and every
+// instance, through newDatabaseArgs and NewDatabase.
+func TestDbVersionReachesResources(t *testing.T) {
+	setConfig(t, "8.4")
+	mocks := configMocks{mu: &sync.Mutex{}, resources: map[string][]resource.PropertyMap{}}
+	err := pulumi.RunErr(func(ctx *pulumi.Context) error {
+		config, err := NewConfig(ctx)
+		if err != nil {
+			return err
+		}
+		config.NumberDbReplicas = 1
+		_, err = NewDatabase(ctx, "db", newDatabaseArgs(config))
+		return err
+	}, pulumi.WithMocks("infrastructure", "test", mocks))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "8.4.mysql_aurora.8.4.12"
+	check := func(token, key, wantValue string, wantCount int) {
+		t.Helper()
+		got := mocks.resources[token]
+		if len(got) != wantCount {
+			t.Fatalf("%s: got %d resources, want %d", token, len(got), wantCount)
+		}
+		for _, inputs := range got {
+			if v := inputs[resource.PropertyKey(key)]; !v.IsString() || v.StringValue() != wantValue {
+				t.Errorf("%s.%s = %v, want %q", token, key, v, wantValue)
+			}
+		}
+	}
+	check("aws:rds/cluster:Cluster", "engineVersion", want, 1)
+	check("aws:rds/clusterInstance:ClusterInstance", "engineVersion", want, 2)
+	check("aws:rds/parameterGroup:ParameterGroup", "family", "aurora-mysql8.4", 1)
 }
