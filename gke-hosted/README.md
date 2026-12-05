@@ -82,6 +82,9 @@ Optional settings (will use default values if not set)
 1. `pulumi config set dbVersion 8.4` - the MySQL major version, `8.0` (the default) or `8.4`. New installs should
    use `8.4`, which needs a service image tag of `20260922-5480-signed` or later. On an existing install, changing
    this upgrades the database; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84) first.
+1. `pulumi config set dbEdition ENTERPRISE_PLUS` - the Cloud SQL edition, `ENTERPRISE` or `ENTERPRISE_PLUS`. Unset on 8.0;
+   on 8.4 it defaults to `ENTERPRISE`, which supports the default `db-g1-small` tier. Enterprise Plus needs a
+   `db-perf-optimized-N-*` tier.
 1. `pulumi up` - Wait to complete before proceeding.
 
 ### Deploy 02-kubernetes
