@@ -8,6 +8,10 @@ inputs:
     description: 'Args to pass to the docker-compose command in run-ee.sh'
     required: true
     default: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml'
+  expected-mysql-version:
+    description: 'If set (e.g. "8.4"), fail unless the running db service reports this MySQL major.minor version'
+    required: false
+    default: ''
 runs:
   using: "composite"
   steps:
@@ -84,3 +88,17 @@ runs:
 
         wait_for "API Service" 100 api_ready
         wait_for "Console Backend" 40 console_ready
+
+    - name: Check the MySQL version
+      if: ${{ inputs.expected-mysql-version != '' }}
+      shell: bash
+      run: |
+        db=$(docker ps -q --filter label=com.docker.compose.service=db)
+        got=$(docker exec "${db}" mysql -uroot -N -e 'SELECT VERSION()')
+        echo "db service runs MySQL ${got}"
+        if [[ "${got}" != "${WANT}."* ]]; then
+          echo "ERROR: expected MySQL ${WANT}.x"
+          exit 1
+        fi
+      env:
+        WANT: ${{ inputs.expected-mysql-version }}

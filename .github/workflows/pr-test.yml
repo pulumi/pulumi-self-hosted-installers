@@ -20,6 +20,18 @@ jobs:
         run: ./quickstart-docker-compose/scripts/migrate-db_test.sh
 
   test:
+    # The 8.0 leg keeps the bare job name, which the master ruleset requires.
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mysql: '8.0'
+            check: test
+            compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml'
+          - mysql: '8.4'
+            check: test (mysql 8.4)
+            compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml -f ./quickstart-docker-compose/all-in-one/docker-compose.mysql84.yml'
 
     runs-on: ubuntu-latest
 
@@ -43,12 +55,13 @@ jobs:
           # otherwise required.
           PULUMI_LICENSE_KEY: ${{ steps.esc-secrets.outputs.PULUMI_LICENSE_KEY }}
         with:
-          compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml'
+          compose-args: ${{ matrix.compose-args }}
+          expected-mysql-version: ${{ matrix.mysql }}
 
       - name: Upload service log as artifact
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         if: ${{ always() }}
         with:
-          name: service-log
+          name: service-log-mysql-${{ matrix.mysql }}
           path: ${{ env.SERVICE_LOG }}
           overwrite: true
