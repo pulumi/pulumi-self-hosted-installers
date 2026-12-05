@@ -84,7 +84,7 @@ Optional settings (will use default values if not set)
    this upgrades the database; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84) first.
 1. `pulumi config set dbEdition ENTERPRISE_PLUS` - the Cloud SQL edition, `ENTERPRISE` or `ENTERPRISE_PLUS`. Unset on 8.0;
    on 8.4 it defaults to `ENTERPRISE`, which supports the default `db-g1-small` tier. Enterprise Plus needs a
-   `db-perf-optimized-N-*` tier.
+   `db-perf-optimized-N-*` tier, so set `dbInstanceType` to one in the same step.
 1. `pulumi up` - Wait to complete before proceeding.
 
 ### Deploy 02-kubernetes
