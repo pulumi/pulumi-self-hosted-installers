@@ -12,6 +12,7 @@ Version ID | Date | K8s Version Supported | Note
 1.0 | -- | Initial versions of the new eks installer.
 2.0 | March, 2026 | Add support for new env vars to enable V2 DB schema. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
 2.1 | September, 2026 | -- | Moves the 02-kubernetes search cluster from OpenSearch 2.x to 3.7.0. See the OpenSearch upgrade procedure below.
+2.2 | December, 2026 | -- | Adds the `dbVersion` setting to 01-infrastructure, allowing MySQL 8.4. Existing installs stay on 8.0 until upgraded; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
 
 ## Prerequisites
 * Domain name and access to create two endpoints:
@@ -77,6 +78,12 @@ Optional settings (will use default values if not set)
    Note: See note above regarding the stackname.
 1. `pulumi config set dbInstanceType {GCP SQL DB instance type}` - uses "db-g1-small" if not set
 1. `pulumi config set dbUser {user name for SQL DB}` - uses "pulumiadmin" if not set
+1. `pulumi config set dbVersion 8.4` - the MySQL major version, `8.0` (the default) or `8.4`. New installs should
+   use `8.4`, which needs a service image tag of `20260922-5480-signed` or later. On an existing install, changing
+   this upgrades the database; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84) first.
+1. `pulumi config set dbEdition ENTERPRISE_PLUS` - the Cloud SQL edition, `ENTERPRISE` or `ENTERPRISE_PLUS`. Unset on 8.0;
+   on 8.4 it defaults to `ENTERPRISE`, which supports the default `db-g1-small` tier. Enterprise Plus needs a
+   `db-perf-optimized-N-*` tier, so set `dbInstanceType` to one in the same step.
 1. `pulumi up` - Wait to complete before proceeding.
 
 ### Deploy 02-kubernetes
@@ -179,6 +186,33 @@ Once the pods are running again (`kubectl -n $(pulumi stack output appNamespace)
 log in to the service. The resources page will be empty until the search cluster is repopulated, so an admin should
 go to Settings->Self-hosted and reindex it:
 [Re-index opensearch](https://www.pulumi.com/docs/pulumi-cloud/admin/self-hosted/components/search/#backfilling-data)
+
+## Upgrading MySQL 8.0 -> 8.4
+
+Cloud SQL moves MySQL 8.0 instances onto paid extended support on January 1, 2027. See
+[Cloud SQL extended support](https://cloud.google.com/sql/docs/mysql/extended-support).
+
+Cloud SQL upgrades the instance in place: the data, instance name and IP address stay the same, so 02-kubernetes and
+03-application need no changes. The service is unavailable while the upgrade runs, and the upgrade cannot be undone.
+Cloud SQL takes a backup before and after the upgrade. To roll back, restore the pre-upgrade backup to a new instance.
+
+1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260922-5480-signed` or later. Older images
+   work against 8.0 but not 8.4. In 03-application, set `imageTag` to that tag or newer, run `pulumi up`, and check that
+   the service is healthy before going on.
+1. **Check that the instance is ready.** Follow the prerequisites in
+   [Cloud SQL's in-place major version upgrade guide](https://cloud.google.com/sql/docs/mysql/upgrade-major-db-version-inplace),
+   including its pre-check, which reports anything that would block the upgrade.
+1. **Upgrade the instance.** In 01-infrastructure:
+   * `pulumi config set dbVersion 8.4`
+   * `pulumi preview`. It must show the Cloud SQL `DatabaseInstance` as an **update** to `databaseVersion`, not a
+     replacement. The instance is `protect`ed, so Pulumi would refuse a replacement anyway, but if the preview shows
+     one, stop and contact Pulumi support.
+   * `pulumi up`. Cloud SQL runs the upgrade as part of this update.
+
+On 8.4 the installer sets the instance's edition to `ENTERPRISE`. Cloud SQL would otherwise create a new 8.4 instance
+as Enterprise Plus, which does not offer shared-core tiers such as the default `db-g1-small`. If your instance already
+runs Enterprise Plus, run `pulumi config set dbEdition ENTERPRISE_PLUS` before upgrading, or the upgrade's preview will
+also show an edition change.
 
 ## Destroying the stacks
 
