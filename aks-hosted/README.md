@@ -224,6 +224,8 @@ To roll back, restore the pre-upgrade backup to a new server.
    * `pulumi refresh`, so the stack's state records the server's new version.
    * `pulumi preview`. It must show **no** replacement of the MySQL server. The server is `protect`ed, so Pulumi
      would refuse a replacement anyway, but if the preview shows one, stop and contact Pulumi support.
+     It may also show an update to the database subnet that only drops a delegation `etag`, which the refresh
+     recorded. That update is harmless.
    * `pulumi up`
 
 ## Destroying the stacks
