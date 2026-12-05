@@ -22,6 +22,15 @@ if (!networkCidr && !vnetName) {
   throw new Error("Either networkCidr or virtualNetworkName must be present");
 }
 
+// MySQL major version: "8.0" (default) or "8.4". Changing it on an existing server does not upgrade it;
+// see "Upgrading MySQL" in the README.
+const dbVersions: Record<string, string> = { "8.0": "8.0.21", "8.4": "8.4" };
+const dbVersion = stackConfig.get("dbVersion") || "8.0";
+if (!(dbVersion in dbVersions)) {
+  throw new Error(`dbVersion must be one of ${Object.keys(dbVersions).join(", ")}; got "${dbVersion}"`);
+}
+const dbServerVersion = dbVersions[dbVersion];
+
 let vnetResourceGroup = "";
 if (vnetName) {
   vnetResourceGroup = stackConfig.require("virtualNetworkResourceGroup");
@@ -35,6 +44,7 @@ export const config = {
   networkCidr,
   subnetCidr,
   dbSubnetCidr,
+  dbServerVersion,
   vnetName,
   vnetResourceGroup,
   baseTags: {
