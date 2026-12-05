@@ -130,6 +130,7 @@ jobs:
         timeout-minutes: 5
         with:
           compose-args: ${{ matrix.compose-args }}
+          expected-mysql-version: ${{ matrix.mysql }}
 
       - name: Run integration tests
         run: go test ./quickstart-docker-compose/tests/... -v --tags=s3
