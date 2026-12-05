@@ -31,15 +31,7 @@ func main() {
 
 		name := config.CommonName
 
-		database, err := NewDatabase(ctx, getCommonName(name, "database"), &DatabaseArgs{
-			vpcId:                pulumi.String(config.VpcId),
-			isolatedSubnetIds:    pulumi.ToStringArray(config.IsolatedSubnetIds),
-			numberDbReplicas:     config.NumberDbReplicas,
-			instanceType:         pulumi.String(config.DbInstanceType),
-			engineVersion:        config.DbEngineVersion,
-			parameterGroupFamily: config.DbParameterGroupFamily,
-			region:               config.Region,
-		})
+		database, err := NewDatabase(ctx, getCommonName(name, "database"), newDatabaseArgs(config))
 
 		if err != nil {
 			return err
@@ -188,4 +180,16 @@ func main() {
 
 		return nil
 	})
+}
+
+func newDatabaseArgs(config *ConfigValues) *DatabaseArgs {
+	return &DatabaseArgs{
+		vpcId:                pulumi.String(config.VpcId),
+		isolatedSubnetIds:    pulumi.ToStringArray(config.IsolatedSubnetIds),
+		numberDbReplicas:     config.NumberDbReplicas,
+		instanceType:         pulumi.String(config.DbInstanceType),
+		engineVersion:        config.DbEngineVersion,
+		parameterGroupFamily: config.DbParameterGroupFamily,
+		region:               config.Region,
+	}
 }
