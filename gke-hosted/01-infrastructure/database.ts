@@ -6,7 +6,6 @@ import { Output, ComponentResourceOptions } from "@pulumi/pulumi";
 export interface DatabaseArgs {
     vpcId: pulumi.Input<string>,
     dbInstanceType: string,
-    // Cloud SQL's version enum, e.g. "MYSQL_8_0" or "MYSQL_8_4".
     databaseVersion: string,
     dbUser: string,
     enableGeneralLog?: boolean,
@@ -42,7 +41,7 @@ export class Database extends pulumi.ComponentResource {
                 // Cloud SQL creates MySQL 8.4 instances as Enterprise Plus unless told otherwise, and Enterprise Plus
                 // rejects shared-core tiers such as the default db-g1-small. Left unset for 8.0 so existing
                 // instances see no diff.
-                ...(args.databaseVersion === "MYSQL_8_0" ? {} : { edition: "ENTERPRISE" }),
+                edition: args.databaseVersion === "MYSQL_8_0" ? undefined : "ENTERPRISE",
                 ipConfiguration: {
                     ipv4Enabled: false,
                     privateNetwork: args.vpcId,
