@@ -25,7 +25,7 @@ all preceding stages.
 
 | File | Purpose |
 | --- | --- |
-| `Pulumi.README.yaml` | All required and optional config keys (template — do not edit) |
+| `Pulumi.README.yaml` | All required and optional config keys (template — add new config keys here, never stack-specific values) |
 | `config.ts` | Validates and exposes config via `pulumi.Config` |
 | `index.ts` | Main resource deployment logic |
 | `{feature}.ts` | Feature-specific modules (e.g., `encryptionService.ts`) |
@@ -88,7 +88,7 @@ set in config, typically `pulumiselfhost`.
 | Any `.ts` file | `tsc --noEmit` from that stage directory |
 | `package.json` in any stage | `npm install` and commit `package-lock.json` |
 | Stack output names in any stage | Update all downstream stages that consume that output |
-| `Pulumi.README.yaml` | Do not edit — it is the config documentation template |
+| New or changed config key | Document it in that stage's `Pulumi.README.yaml`, the config documentation template |
 
 ## Code Review Guidance
 
