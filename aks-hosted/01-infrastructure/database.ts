@@ -7,6 +7,8 @@ export interface DatabaseArgs {
     vnetId: Output<string>,
     dbSubnetId: Output<string>,
     aksSubnetId: Output<string>,
+    // Azure's version string: "8.0.21" for MySQL 8.0, "8.4" for MySQL 8.4.
+    serverVersion: string,
     tags?: Input<{
         [key: string]: Input<string>;
     }>
@@ -70,7 +72,7 @@ export class Database extends ComponentResource {
                 storageSizeGB: 50,
                 autoGrow: "Enabled",
             },
-            version: "8.0.21",
+            version: args.serverVersion,
             sku: {
                 name: "Standard_D2ads_v5",
                 tier: "GeneralPurpose",

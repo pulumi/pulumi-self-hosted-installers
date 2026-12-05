@@ -22,6 +22,7 @@ const network = new networking.Network(config.resourceNamePrefix, {
 const database = new db.Database(config.resourceNamePrefix, {
     vpcId: network.networkId,
     dbInstanceType: config.dbInstanceType,
+    databaseVersion: config.dbDatabaseVersion,
     dbUser: config.dbUser,
     enableGeneralLog: config.dbEnableGeneralLog,
     backupRetentionDays: config.dbBackupRetentionDays,
