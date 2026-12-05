@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -20,6 +21,8 @@ type ConfigValues struct {
 	PrivateSubnetIds               []string
 	IsolatedSubnetIds              []string
 	DbInstanceType                 string
+	DbEngineVersion                string
+	DbParameterGroupFamily         string
 	BaseTags                       map[string]string
 	UseOpenSearchContainer         bool
 	EnableOpenSearch               bool
@@ -73,6 +76,19 @@ func NewConfig(ctx *pulumi.Context) (*ConfigValues, error) {
 	configValues.DbInstanceType = appConfig.Get("dbInstanceType")
 	if configValues.DbInstanceType == "" {
 		configValues.DbInstanceType = "db.t3.medium"
+	}
+
+	// Changing dbVersion on an existing cluster does not upgrade it; see "Upgrading MySQL" in the README.
+	dbVersion := appConfig.Get("dbVersion")
+	switch dbVersion {
+	case "", "8.0":
+		configValues.DbEngineVersion = "8.0.mysql_aurora.3.12.0"
+		configValues.DbParameterGroupFamily = "aurora-mysql8.0"
+	case "8.4":
+		configValues.DbEngineVersion = "8.4.mysql_aurora.8.4.12"
+		configValues.DbParameterGroupFamily = "aurora-mysql8.4"
+	default:
+		return nil, fmt.Errorf("dbVersion must be 8.0 or 8.4; got %q", dbVersion)
 	}
 
 	configValues.EnableOpenSearch = appConfig.GetBool("enableOpenSearch")

@@ -32,11 +32,13 @@ func main() {
 		name := config.CommonName
 
 		database, err := NewDatabase(ctx, getCommonName(name, "database"), &DatabaseArgs{
-			vpcId:             pulumi.String(config.VpcId),
-			isolatedSubnetIds: pulumi.ToStringArray(config.IsolatedSubnetIds),
-			numberDbReplicas:  config.NumberDbReplicas,
-			instanceType:      pulumi.String(config.DbInstanceType),
-			region:            config.Region,
+			vpcId:                pulumi.String(config.VpcId),
+			isolatedSubnetIds:    pulumi.ToStringArray(config.IsolatedSubnetIds),
+			numberDbReplicas:     config.NumberDbReplicas,
+			instanceType:         pulumi.String(config.DbInstanceType),
+			engineVersion:        config.DbEngineVersion,
+			parameterGroupFamily: config.DbParameterGroupFamily,
+			region:               config.Region,
 		})
 
 		if err != nil {

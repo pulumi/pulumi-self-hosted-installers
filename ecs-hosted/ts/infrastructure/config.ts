@@ -28,6 +28,15 @@ export async function hydrateConfig() {
     const isolatedSubnetIds: string[] = stackConfig.requireObject("isolatedSubnetIds");
     const numberDbReplicas = stackConfig.getNumber("numberDbReplicas") || 0;
     const dbInstanceType = stackConfig.get("dbInstanceType") || "db.t3.medium";
+    // Changing dbVersion on an existing cluster does not upgrade it; see "Upgrading MySQL" in the README.
+    const dbVersions: Record<string, { engineVersion: string, family: string }> = {
+        "8.0": { engineVersion: "8.0.mysql_aurora.3.12.0", family: "aurora-mysql8.0" },
+        "8.4": { engineVersion: "8.4.mysql_aurora.8.4.12", family: "aurora-mysql8.4" },
+    };
+    const dbVersion = stackConfig.get("dbVersion") || "8.0";
+    if (!Object.prototype.hasOwnProperty.call(dbVersions, dbVersion)) {
+        throw new Error(`dbVersion must be one of ${Object.keys(dbVersions).join(", ")}; got "${dbVersion}"`);
+    }
     const enableOpenSearch = stackConfig.getBoolean("enableOpenSearch") || false;
     const openSearchInstanceType = stackConfig.get("openSearchInstanceType") || "t3.medium.search";
     const openSearchInstanceCount = stackConfig.getNumber("openSearchInstanceCount") || 2;
@@ -49,6 +58,8 @@ export async function hydrateConfig() {
         privateSubnetIds,
         isolatedSubnetIds,
         dbInstanceType,
+        dbEngineVersion: dbVersions[dbVersion].engineVersion,
+        dbParameterGroupFamily: dbVersions[dbVersion].family,
         enableOpenSearch,
         openSearchInstanceType,
         openSearchInstanceCount,
