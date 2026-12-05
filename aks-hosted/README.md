@@ -88,7 +88,8 @@ To deploy entire stack, run the following in your terminal:
 * `pulumi config set dbSubnetCidr 10.2.2.0/24` - this should be set to what you want your DB subnet cidr block to be
 * `pulumi config set dbVersion 8.4` - the MySQL major version, `8.0` (the default) or `8.4`. New installs should use
  `8.4`, which needs a service image tag of `20260922-5480-signed` or later. Changing this on an existing install does
- not upgrade the server; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
+ not upgrade the server: Azure rejects the update (`UpdateServerVersionTogetherWithOtherPropertiesNotAllowed`) and
+ nothing changes. Upgrade first; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
 * `az login` - to avoid the following error: `Could not create service principal: graphrbac.ServicePrincipalsClient#Create:Failure`)
 * `pulumi up`
 
@@ -220,7 +221,9 @@ To roll back, restore the pre-upgrade backup to a new server.
    ```
 
    You can also use the *Upgrade* button on the server's *Overview* page in the portal.
-1. **Update the stack to match.** In 01-infrastructure, run:
+1. **Update the stack to match.** Only do this after the server reports 8.4. Before that, `pulumi up` with
+   `dbVersion 8.4` fails with `UpdateServerVersionTogetherWithOtherPropertiesNotAllowed` and leaves the server on 8.0.
+   In 01-infrastructure, run:
    * `pulumi config set dbVersion 8.4`
    * `pulumi refresh`, so the stack's state records the server's new version.
    * `pulumi preview`. It must show **no** replacement of the MySQL server. The server is `protect`ed, so Pulumi

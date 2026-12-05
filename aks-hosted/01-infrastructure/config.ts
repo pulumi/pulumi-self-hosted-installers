@@ -22,7 +22,7 @@ if (!networkCidr && !vnetName) {
   throw new Error("Either networkCidr or virtualNetworkName must be present");
 }
 
-// Changing it on an existing server does not upgrade it; see "Upgrading MySQL" in the README.
+// Changing it on an existing server does not upgrade it (Azure rejects the update); see "Upgrading MySQL" in the README.
 const dbVersions: Record<string, string> = { "8.0": "8.0.21", "8.4": "8.4" };
 const dbVersion = stackConfig.get("dbVersion") || "8.0";
 if (!Object.prototype.hasOwnProperty.call(dbVersions, dbVersion)) {
