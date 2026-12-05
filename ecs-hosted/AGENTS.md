@@ -12,7 +12,7 @@ the table and `ts/README.md` "Divergence from Go").
 | Module system | `package.json` per stage | `go.mod` at `go/` root; `dns/` has its own `go.mod` |
 | Stages | `infrastructure/`, `application/`, `dns/` | same |
 | Private mode | Opt-in in all 3 stages; fully internal ALBs, no public subnets | Partial: public ALB stays, internal NLB for the API |
-| Unit tests | `ts/test/` (`setMocks`, `npm test`, flag-off parity with master) | `common/utils_test.go` (ARN partition logic) |
+| Unit tests | `ts/test/` (`setMocks`, `npm test`, flag-off parity with master) | `common/utils_test.go` (ARN partition logic), `infrastructure/config_test.go` (dbVersion mapping) |
 
 ## Deployment sequence (both implementations)
 

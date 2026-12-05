@@ -95,40 +95,45 @@ func TestDbVersion(t *testing.T) {
 }
 
 func TestDbVersionReachesResources(t *testing.T) {
-	setConfig(t, "8.4")
-	mocks := configMocks{mu: &sync.Mutex{}, resources: map[string][]resource.PropertyMap{}}
-	err := pulumi.RunErr(func(ctx *pulumi.Context) error {
-		config, err := NewConfig(ctx)
-		if err != nil {
-			return err
-		}
-		config.NumberDbReplicas = 1
-		_, err = NewDatabase(ctx, "db", newDatabaseArgs(config))
-		return err
-	}, pulumi.WithMocks("infrastructure", "test", mocks))
-	if err != nil {
-		t.Fatal(err)
+	cases := []struct {
+		dbVersion, engineVersion, family string
+	}{
+		{"", "8.0.mysql_aurora.3.12.0", "aurora-mysql8.0"},
+		{"8.0", "8.0.mysql_aurora.3.12.0", "aurora-mysql8.0"},
+		{"8.4", "8.4.mysql_aurora.8.4.12", "aurora-mysql8.4"},
 	}
-	want := "8.4.mysql_aurora.8.4.12"
-	check := func(token, key, wantValue string, wantCount int) {
-		t.Helper()
-		got := mocks.resources[token]
-		if len(got) != wantCount {
-			t.Fatalf("%s: got %d resources, want %d", token, len(got), wantCount)
-		}
-		for _, inputs := range got {
-			if v := inputs[resource.PropertyKey(key)]; !v.IsString() || v.StringValue() != wantValue {
-				t.Errorf("%s.%s = %v, want %q", token, key, v, wantValue)
+	for _, c := range cases {
+		t.Run("dbVersion="+c.dbVersion, func(t *testing.T) {
+			setConfig(t, c.dbVersion)
+			mocks := configMocks{mu: &sync.Mutex{}, resources: map[string][]resource.PropertyMap{}}
+			err := pulumi.RunErr(func(ctx *pulumi.Context) error {
+				config, err := NewConfig(ctx)
+				if err != nil {
+					return err
+				}
+				config.NumberDbReplicas = 1
+				_, err = NewDatabase(ctx, "db", newDatabaseArgs(config))
+				return err
+			}, pulumi.WithMocks("infrastructure", "test", mocks))
+			if err != nil {
+				t.Fatal(err)
 			}
-		}
-	}
-	check("aws:rds/cluster:Cluster", "engineVersion", want, 1)
-	check("aws:rds/clusterInstance:ClusterInstance", "engineVersion", want, 2)
-	check("aws:rds/parameterGroup:ParameterGroup", "family", "aurora-mysql8.4", 1)
-	pgName := "db-instance-options"
-	for _, inputs := range mocks.resources["aws:rds/clusterInstance:ClusterInstance"] {
-		if v := inputs["dbParameterGroupName"]; !v.IsString() || v.StringValue() != pgName {
-			t.Errorf("ClusterInstance.dbParameterGroupName = %v, want %q", v, pgName)
-		}
+			check := func(token, key, wantValue string, wantCount int) {
+				t.Helper()
+				got := mocks.resources[token]
+				if len(got) != wantCount {
+					t.Fatalf("%s: got %d resources, want %d", token, len(got), wantCount)
+				}
+				for _, inputs := range got {
+					if v := inputs[resource.PropertyKey(key)]; !v.IsString() || v.StringValue() != wantValue {
+						t.Errorf("%s.%s = %v, want %q", token, key, v, wantValue)
+					}
+				}
+			}
+			check("aws:rds/cluster:Cluster", "engineVersion", c.engineVersion, 1)
+			check("aws:rds/clusterInstance:ClusterInstance", "engineVersion", c.engineVersion, 2)
+			check("aws:rds/parameterGroup:ParameterGroup", "family", c.family, 1)
+			check("aws:rds/clusterInstance:ClusterInstance", "dbParameterGroupName", "db-instance-options", 2)
+		})
 	}
 }
