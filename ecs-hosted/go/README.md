@@ -336,8 +336,10 @@ See the [pulumi login][pulumi-login-docs] docs for more details.
 
 The `dbVersion` setting (in the infrastructure project) selects the Aurora MySQL major version: `8.0` (the default, engine
 `8.0.mysql_aurora.3.12.0`) or `8.4` (engine `8.4.mysql_aurora.8.4.12`). New installs should use `8.4`. Changing the setting
-on an existing install does not upgrade the cluster: Aurora major upgrades run outside Pulumi, and the stack is then
-brought in line with the result. Aurora MySQL version 3 (8.0) has standard support until April 30, 2028. See the
+on an existing install does not upgrade the cluster: `pulumi up` fails with `The AllowMajorVersionUpgrade flag must be
+present when upgrading to a new major version` and the cluster stays on 8.0. Aurora major upgrades run outside Pulumi,
+and the stack is then brought in line with the result. Aurora MySQL version 3 (8.0) has standard support until
+April 30, 2028. See the
 [Aurora release calendar](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html).
 
 1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260922-5480-signed` or later. Older images
@@ -375,6 +377,10 @@ brought in line with the result. Aurora MySQL version 3 (8.0) has standard suppo
      Those are `protect`ed, so Pulumi would refuse anyway, but if the preview shows a replacement, stop and contact
      Pulumi support.
    - `pulumi up`
+   - Reboot each cluster instance, readers before the writer
+     (`aws rds reboot-db-instance --db-instance-identifier <instance id>`). An instance only starts using the new
+     parameter group, with its slow-query log and strict `sql_mode`, after a reboot. Until then RDS shows the group
+     as `pending-reboot`.
 
 ## Upgrading OpenSearch 2.x -> 3.7
 
