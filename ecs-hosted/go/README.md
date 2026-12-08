@@ -20,6 +20,7 @@ Version ID | Date       | Note
 8 | 05/23/2025 | Updated Go module.
 9 | 03/09/2026 | Add support for new env vars to enable V2 DB schema, and additional changes to bring installer up to date. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
 10 | 09/14/2026 | OpenSearch domain moved from 2.13 to 3.7. Existing installs must step the domain up through 2.19 out of band before running this version - see the OpenSearch upgrade section below.
+11 | 12/08/2026 | Post-quantum TLS policy on the load balancers and a TLS 1.3 policy on the OpenSearch domain, and an RSA-4096 SAML key.
 
 ## User Guides
 

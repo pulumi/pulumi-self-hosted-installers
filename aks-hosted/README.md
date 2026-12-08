@@ -20,6 +20,7 @@ Version ID | Date | Note
 ---|---|---
 1.0 | --- | Initial version of the new aks installer.
 2.0 | March, 2026 | Add support for new env vars to enable V2 DB schema. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
+2.1 | December, 2026 | RSA-4096 SAML key.
 
 ## Prerequisites
 

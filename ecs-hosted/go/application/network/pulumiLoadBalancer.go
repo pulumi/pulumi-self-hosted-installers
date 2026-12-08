@@ -113,7 +113,7 @@ func NewPulumiLoadBalancer(ctx *pulumi.Context, name string, args *LoadBalancerA
 		Port:            pulumi.Int(443),
 		Protocol:        pulumi.String("HTTPS"),
 		CertificateArn:  pulumi.String(args.CertificateArn),
-		SslPolicy:       pulumi.String("ELBSecurityPolicy-TLS-1-2-2017-01"),
+		SslPolicy:       pulumi.String("ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"),
 		DefaultActions: &lb.ListenerDefaultActionArray{
 			lb.ListenerDefaultActionArgs{
 				TargetGroupArn: emptyTargetGroup.Arn,

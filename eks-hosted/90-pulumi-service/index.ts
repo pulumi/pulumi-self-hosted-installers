@@ -358,6 +358,7 @@ const certCertificate = new aws.acm.Certificate("cert", {
     domainName: `*.${config.hostedZoneDomainSubdomain}.${config.hostedZoneDomainName}`,
     subjectAlternativeNames: [`${config.hostedZoneDomainSubdomain}.${config.hostedZoneDomainName}`],
     validationMethod: "DNS",
+    keyAlgorithm: "EC_secp384r1",
 });
 const zone = aws.route53.getZoneOutput({
     name: `${config.hostedZoneDomainName}.`,
@@ -392,6 +393,7 @@ const apiIngress = new k8s.networking.v1.Ingress(apiName,
                 "alb.ingress.kubernetes.io/healthcheck-path": "/api/status",    // Required for the API but not the console since it does not have a health check.
                 "alb.ingress.kubernetes.io/certificate-arn": certCertificateValidation.certificateArn,
                 "alb.ingress.kubernetes.io/listen-ports": '[{"HTTP": 80}, {"HTTPS": 443}]',
+                "alb.ingress.kubernetes.io/ssl-policy": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
                 "alb.ingress.kubernetes.io/security-groups": config.albSecurityGroupId,
             },
         },
@@ -434,6 +436,7 @@ const consoleIngress = new k8s.networking.v1.Ingress(consoleName,
                 "alb.ingress.kubernetes.io/tags": "Project=pulumi-k8s-aws-cluster,Owner=pulumi",
                 "alb.ingress.kubernetes.io/certificate-arn": certCertificateValidation.certificateArn,
                 "alb.ingress.kubernetes.io/listen-ports": '[{"HTTP": 80}, {"HTTPS": 443}]',
+                "alb.ingress.kubernetes.io/ssl-policy": "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
                 "alb.ingress.kubernetes.io/security-groups": config.albSecurityGroupId,
             },
         },

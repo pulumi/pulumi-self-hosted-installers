@@ -12,6 +12,7 @@ Version ID | Date | K8s Version Supported | Note
 1.0 | -- | Initial versions of the new eks installer.
 2.0 | March, 2026 | Add support for new env vars to enable V2 DB schema. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
 2.1 | September, 2026 | -- | Moves the 02-kubernetes search cluster from OpenSearch 2.x to 3.7.0. See the OpenSearch upgrade procedure below.
+2.2 | December, 2026 | -- | RSA-4096 SAML key.
 
 ## Prerequisites
 * Domain name and access to create two endpoints:

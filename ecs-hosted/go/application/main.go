@@ -232,7 +232,7 @@ func main() {
 func createSamlCerts(ctx *pulumi.Context, config *config.ConfigArgs, apiUrl string) error {
 	privateKey, err := tls.NewPrivateKey(ctx, "sso-key", &tls.PrivateKeyArgs{
 		Algorithm: pulumi.String("RSA"),
-		RsaBits:   pulumi.Int(2048),
+		RsaBits:   pulumi.Int(4096),
 	})
 
 	if err != nil {

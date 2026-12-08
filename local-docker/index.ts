@@ -204,7 +204,7 @@ server {
 
     ssl_certificate     ${pulumiApiCertName};
     ssl_certificate_key ${pulumiApiKeyName};
-    ssl_protocols       TLSv1.2;
+    ssl_protocols       TLSv1.2 TLSv1.3;
 
     location / {
         proxy_pass http://${serviceContainer.name}:8080;
@@ -218,7 +218,7 @@ server {
 
     ssl_certificate     ${pulumiConsoleCertName};
     ssl_certificate_key ${pulumiConsoleKeyName};
-    ssl_protocols       TLSv1.2;
+    ssl_protocols       TLSv1.2 TLSv1.3;
 
     location / {
        proxy_pass http://${consoleContainer.name}:3000;
