@@ -53,7 +53,7 @@ func (l *PulumiInternalLoadBalancer) CreateListener(ctx *pulumi.Context, name st
 
 	if certArn != "" {
 		args.CertificateArn = pulumi.String(certArn)
-		args.SslPolicy = pulumi.String("ELBSecurityPolicy-TLS-1-2-2017-01")
+		args.SslPolicy = pulumi.String("ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09")
 		args.Protocol = pulumi.String("TLS")
 		args.Port = pulumi.Int(443)
 	}

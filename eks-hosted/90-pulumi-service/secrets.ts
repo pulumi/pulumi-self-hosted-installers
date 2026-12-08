@@ -128,7 +128,7 @@ export class SecretsCollection extends ComponentResource {
 
 
         // SSO related secrets 
-        const ssoPrivateKey = new tls.PrivateKey("ssoPrivateKey", { algorithm: "RSA", rsaBits: 2048 })
+        const ssoPrivateKey = new tls.PrivateKey("ssoPrivateKey", { algorithm: "RSA", rsaBits: 4096 })
         const ssoCert = new tls.SelfSignedCert("ssoCert", {
             allowedUses: ["cert_signing"],
             privateKeyPem: ssoPrivateKey.privateKeyPem,

@@ -15,7 +15,7 @@ export class SsoCertificate extends ComponentResource {
         // We use currentYear to ensure the TLS certs are rotated at least once a year - https://github.com/pulumi/pulumi-tls/issues/39.
         const currentYear = new Date().getFullYear();
         this.privateKey = new PrivateKey(`${name}-sso-${currentYear}`, {
-            algorithm: "RSA", rsaBits: 2048
+            algorithm: "RSA", rsaBits: 4096
         }, { parent: this });
 
         this.cert = new SelfSignedCert(`${name}-sso-${currentYear}`, {

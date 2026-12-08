@@ -151,7 +151,7 @@ func NewOpenSearch(ctx *pulumi.Context, name string, args *OpenSearchArgs, opts 
 		},
 		DomainEndpointOptions: &opensearch.DomainDomainEndpointOptionsArgs{
 			EnforceHttps:      pulumi.Bool(true),
-			TlsSecurityPolicy: pulumi.String("Policy-Min-TLS-1-2-2019-07"),
+			TlsSecurityPolicy: pulumi.String("Policy-Min-TLS-1-2-PFS-2023-10"),
 		},
 		AdvancedSecurityOptions: &opensearch.DomainAdvancedSecurityOptionsArgs{
 			Enabled:                     pulumi.Bool(true),

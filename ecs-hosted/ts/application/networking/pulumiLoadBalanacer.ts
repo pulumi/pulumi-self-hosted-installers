@@ -83,8 +83,7 @@ export class PulumiLoadBalancer extends pulumi.ComponentResource {
             port: 443,
             protocol: "HTTPS",
             certificateArn: args.certificateArn,
-            // Require the use of SSL/TLS v1.2 or higher to connect.
-            sslPolicy: "ELBSecurityPolicy-TLS-1-2-2017-01",
+            sslPolicy: "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
             defaultActions: [{
                 targetGroupArn: emptyTargetGroup.arn,
                 type: "fixed-response",

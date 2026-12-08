@@ -17,7 +17,7 @@ export class SsoCertificate extends ComponentResource {
 
         // We use currentYear to ensure the TLS certs are rotated at least once a year.
         const ssoPrivateKey = new PrivateKey(`ssoPrivateKey-${currentYear}`, {
-            algorithm: "RSA", rsaBits: 2048
+            algorithm: "RSA", rsaBits: 4096
         }, { parent: this });
 
         const ssoCert = new SelfSignedCert(`ssoCert-${currentYear}`, {
