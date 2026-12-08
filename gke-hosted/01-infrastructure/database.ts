@@ -6,6 +6,8 @@ import { Output, ComponentResourceOptions } from "@pulumi/pulumi";
 export interface DatabaseArgs {
     vpcId: pulumi.Input<string>,
     dbInstanceType: string,
+    databaseVersion: string,
+    edition?: string,
     dbUser: string,
     enableGeneralLog?: boolean,
     backupRetentionDays?: number,
@@ -34,9 +36,10 @@ export class Database extends pulumi.ComponentResource {
 
         const dbInstance = new gcp.sql.DatabaseInstance(`${name}-db`, {
             region: region,
-            databaseVersion: "MYSQL_8_0",
+            databaseVersion: args.databaseVersion,
             settings: {
                 tier: args.dbInstanceType,
+                edition: args.edition,
                 ipConfiguration: {
                     ipv4Enabled: false,
                     privateNetwork: args.vpcId,
