@@ -1,0 +1,6 @@
+# Runs the bundled database on MySQL 8.4 instead of 8.0. Pass it after the base file:
+#   ./scripts/run-ee.sh -f ./all-in-one/docker-compose.yml -f ./all-in-one/docker-compose.mysql84.yml
+# See "MySQL version" in ../README.md before switching an existing install.
+services:
+  db:
+    image: "mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5"
