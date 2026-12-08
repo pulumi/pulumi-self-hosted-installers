@@ -19,6 +19,7 @@
         "infrastructure.test.ts",
         "application.test.ts",
         "dns.test.ts",
-        "parity.test.ts"
+        "parity.test.ts",
+        "database-version.test.ts"
     ]
 }

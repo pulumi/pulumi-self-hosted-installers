@@ -11,6 +11,9 @@ config:
   # If not set, defaults will be used (see config.ts).
   dbReplicas: 2
   dbInstanceType: "db.r5.large"
+  # MySQL major version: "8.0" (default) or "8.4". New installs should uncomment this. On an existing install, see
+  # "Upgrading MySQL 8.0 -> 8.4" in the README first.
+  # dbVersion: "8.4"
 
   ##### USING EXISTING RESOURCES #####
   # If you are using an existing database, then set the commented out values for the database you already have.
