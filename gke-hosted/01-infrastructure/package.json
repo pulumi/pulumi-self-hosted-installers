@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "@pulumi/gcp": "10.6.0",
-    "@pulumi/pulumi": "3.279.0",
+    "@pulumi/pulumi": "3.280.0",
     "@pulumi/random": "4.21.6"
   }
 }

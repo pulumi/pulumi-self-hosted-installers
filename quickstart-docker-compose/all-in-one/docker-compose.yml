@@ -61,7 +61,7 @@ services:
   api:
     ports:
       - "8080:8080"
-    image: "pulumi/service:latest@sha256:e5051909814f0b8f79831a06e35a9a0f04c430c7397070c53227ea4c65140192"
+    image: "pulumi/service:latest@sha256:1c5176c1fbe3d3ed8579aac43b2bfa0c1ca17064c5834adaee2cd3c1edcfad21"
     env_file: ../service_vars.env
     # Environment variables can be dynamically configured by setting them in your host's environment.
     # Only the keys of such environment variables must be listed below. The value part must be left
@@ -163,7 +163,7 @@ services:
   console:
     ports:
       - "3000:3000"
-    image: "pulumi/console:latest@sha256:b57b685f68b1592fc64f10d71cfe6aaa861ff1c426cb45e17db0a8c81957c6cd"
+    image: "pulumi/console:latest@sha256:ed21d0c058b302aa01535a19d9906b91cac5c4095ef52aec64dc953f135c3a24"
     env_file: ../console_vars.env
     networks:
       - pulumi-services
@@ -208,7 +208,7 @@ services:
     restart: unless-stopped
 
   migration:
-    image: "pulumi/migrations:latest@sha256:77536e3e7a0a3cfbae879dbc6b87fe20b8743a8f19d0750429ab1049a8b6cb0a"
+    image: "pulumi/migrations:latest@sha256:40d6e284f82aecc36714e32a7cca0fcfe25436276b45fcafc58f500196217b85"
     environment:
       PULUMI_DATABASE_ENDPOINT: "${PULUMI_DATABASE_ENDPOINT}"
     networks:

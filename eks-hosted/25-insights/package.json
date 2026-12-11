@@ -7,9 +7,9 @@
     "postinstall": "(cd ../../components-microstacks/ && npm install);"
 },
   "dependencies": {
-    "@pulumi/aws": "7.55.0",
-    "@pulumi/kubernetes": "4.35.0",
-    "@pulumi/pulumi": "3.279.0",
+    "@pulumi/aws": "7.56.0",
+    "@pulumi/kubernetes": "4.35.2",
+    "@pulumi/pulumi": "3.280.0",
     "@pulumi/random": "4.21.6",
     "@pulumiverse/time": "0.1.1"
   }
