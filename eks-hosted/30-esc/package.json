@@ -4,7 +4,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "@pulumi/aws": "7.55.0",
-    "@pulumi/pulumi": "3.279.0"
+    "@pulumi/aws": "7.56.0",
+    "@pulumi/pulumi": "3.280.0"
   }
 }
