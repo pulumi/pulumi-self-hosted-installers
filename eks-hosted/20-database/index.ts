@@ -28,6 +28,8 @@ if (config.dbHostEndpoint && config.dbPort && config.dbUsername && config.dbPass
         databaseMonitoringRoleArn: config.databaseMonitoringRoleArn,
         replicas: config.dbReplicas,
         instanceType: config.dbInstanceType,
+        engineVersion: config.dbEngineVersion,
+        parameterGroupFamily: config.dbParameterGroupFamily,
     });
     const db = rds.db;
 

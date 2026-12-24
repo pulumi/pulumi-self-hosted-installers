@@ -46,7 +46,7 @@ numbered order.
 
 - Format: `go fmt ./...`
 - Vet: `go vet ./...`
-- Unit tests: `go test ./common/` from `ecs-hosted/go/`
+- Unit tests: `go test ./common/ ./infrastructure/` from `ecs-hosted/go/`
 - Integration tests: `go test -tags=s3 ./...` from `quickstart-docker-compose/tests/`
   (requires running service — see `quickstart-docker-compose/AGENTS.md`)
 
@@ -128,7 +128,7 @@ Every deployment needs two DNS entries: `api.{domain}` (Pulumi API) and
 | Any `.mmd` file | `npm run validate:standalone && npm run generate:diagrams` |
 | Any `.md` file | `npm run lint` |
 | Any `.ts` file in a stage | `tsc --noEmit` from that stage directory |
-| Any `.go` in `ecs-hosted/go/` | `go fmt ./... && go vet ./... && go test ./common/` from `ecs-hosted/go/` |
+| Any `.go` in `ecs-hosted/go/` | `go fmt ./... && go vet ./... && go test ./common/ ./infrastructure/` from `ecs-hosted/go/` |
 | `package.json` in any stage | `npm install` and commit `package-lock.json` |
 | `go.mod` or `go.sum` | `go mod tidy` and commit both |
 | `components-microstacks/*.ts` | `tsc --noEmit` in `components-microstacks/` and notify reviewer |

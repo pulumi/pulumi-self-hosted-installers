@@ -8,6 +8,8 @@ export type RdsDatabaseOptions = {
     replicas: number;
     instanceType: pulumi.Input<string>;
     databaseMonitoringRoleArn: pulumi.Input<string>;
+    engineVersion: string;
+    parameterGroupFamily: string;
 };
 
 export class RdsDatabase extends pulumi.ComponentResource {
@@ -45,7 +47,7 @@ export class RdsDatabase extends pulumi.ComponentResource {
         });
 
         const engine = "aurora-mysql";
-        const engineVersion = "8.0.mysql_aurora.3.12.0";
+        const engineVersion = args.engineVersion;
 
         let engineMode: aws.rds.EngineMode | undefined;
         this.db = new aws.rds.Cluster(`${name}-cluster`, {
@@ -65,7 +67,7 @@ export class RdsDatabase extends pulumi.ComponentResource {
         }, { protect: true, });
 
         let databaseInstanceOptions = new aws.rds.ParameterGroup("database-instance-options", {
-            family: "aurora-mysql8.0",
+            family: args.parameterGroupFamily,
             parameters: [
                 // Enable the general and slow query logs and write them to files on the RDS instance.
                 { name: "slow_query_log", value: "1" },

@@ -8,14 +8,14 @@ import { getIamPolicyArn } from "../common/utils";
 
 const namespace = "pulumi:auroraDatabase";
 const engine = "aurora-mysql";
-const engineVersion = "8.0.mysql_aurora.3.12.0";
-const dbOptionsFamily = "aurora-mysql8.0";
 
 export interface DatabaseArgs {
     vpcId: string,
     isolatedSubnetIds: string[],
     numberDbReplicas: number,
     instanceType: string,
+    engineVersion: string,
+    parameterGroupFamily: string,
     region: string
 }
 
@@ -61,7 +61,7 @@ export class Database extends pulumi.ComponentResource {
             dbSubnetGroupName: subnetGroup.id, // misleading...its ID not name
             deletionProtection: false,
             engine: engine,
-            engineVersion: engineVersion,
+            engineVersion: args.engineVersion,
             finalSnapshotIdentifier: finalSnapshotIdentifier.hex,
             masterUsername: "pulumi",
             masterPassword: dbPassword.result,
@@ -70,7 +70,7 @@ export class Database extends pulumi.ComponentResource {
         }, pulumi.mergeOptions(options, { protect: true }));
 
         const databaseInstanceOptions = new rds.ParameterGroup(`${name}-instance-options`, {
-            family: dbOptionsFamily,
+            family: args.parameterGroupFamily,
             parameters: [
                 // Enable the general and slow query logs and write them to files on the RDS instance.
                 { name: "slow_query_log", value: "1" },
@@ -120,7 +120,7 @@ export class Database extends pulumi.ComponentResource {
             new rds.ClusterInstance(`${name}-instance-${i}`, {
                 clusterIdentifier: cluster.id,
                 engine: engine,
-                engineVersion: engineVersion,
+                engineVersion: args.engineVersion,
                 instanceClass: args.instanceType,
                 dbParameterGroupName: databaseInstanceOptions.name,
                 monitoringInterval: 5,
