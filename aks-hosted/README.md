@@ -21,6 +21,7 @@ Version ID | Date | Note
 1.0 | --- | Initial version of the new aks installer.
 2.0 | March, 2026 | Add support for new env vars to enable V2 DB schema. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
 2.1 | December, 2026 | RSA-4096 SAML key.
+2.2 | December, 2026 | Adds the `dbVersion` setting to 01-infrastructure, allowing MySQL 8.4. Existing installs stay on 8.0 until upgraded; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
 
 ## Prerequisites
 
@@ -85,6 +86,10 @@ To deploy entire stack, run the following in your terminal:
  provide the following:`pulumi config set virtualNetworkName someVnet && pulumi config set virtualNetworkResourceGroup vnetResourceGroup`
 * `pulumi config set subnetCidr 10.2.1.0/24` - this should be set to what you want your subnet cidr block to be
 * `pulumi config set dbSubnetCidr 10.2.2.0/24` - this should be set to what you want your DB subnet cidr block to be
+* `pulumi config set dbVersion 8.4` - the MySQL major version, `8.0` (the default) or `8.4`. New installs should use
+ `8.4`, which needs a service image tag of `20260922-5480-signed` or later. Changing this on an existing install does
+ not upgrade the server: Azure rejects the update (`UpdateServerVersionTogetherWithOtherPropertiesNotAllowed`) and
+ nothing changes. Upgrade first; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
 * `az login` - to avoid the following error: `Could not create service principal: graphrbac.ServicePrincipalsClient#Create:Failure`)
 * `pulumi up`
 
@@ -187,6 +192,45 @@ Or from the `03-application` directory:
 
 pulumi login $(pulumi stack output apiUrl)
 ```
+
+## Upgrading MySQL 8.0 -> 8.4
+
+Azure ends standard support for MySQL 8.0 on Flexible Server on January 31, 2027. After that, Azure moves 8.0 servers
+onto Extended Support automatically and bills it per vCore-hour. See the
+[Azure version policy](https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy).
+
+Azure upgrades the server in place: the data, server name and connection string stay the same, so 02-kubernetes and
+03-application need no changes. The service is unavailable while the upgrade runs, and the upgrade cannot be undone.
+To roll back, restore the pre-upgrade backup to a new server.
+
+1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260922-5480-signed` or later. Older images
+   work against 8.0 but not 8.4. In 03-application, set `imageTag` to that tag or newer, run `pulumi up`, and check that
+   the service is healthy before going on.
+1. **Take a backup.** In the Azure portal, open the MySQL server and use *Backup and restore* -> *Backup now*.
+1. **Check that the server is ready.** Optionally, run *Validate* from the server's *Upgrade* page, or run Oracle's
+   MySQL Shell upgrade checker. See
+   [Azure's major version upgrade guide](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-upgrade)
+   for the prerequisites.
+1. **Upgrade the server.** From 01-infrastructure:
+
+   ```bash
+   az mysql flexible-server upgrade \
+     --resource-group "$(pulumi stack output resourceGroupName)" \
+     --name "$(pulumi stack output dbServerName)" \
+     --version 8.4
+   ```
+
+   You can also use the *Upgrade* button on the server's *Overview* page in the portal.
+1. **Update the stack to match.** Only do this after the server reports 8.4. Before that, `pulumi up` with
+   `dbVersion 8.4` fails with `UpdateServerVersionTogetherWithOtherPropertiesNotAllowed` and leaves the server on 8.0.
+   In 01-infrastructure, run:
+   * `pulumi config set dbVersion 8.4`
+   * `pulumi refresh`, so the stack's state records the server's new version.
+   * `pulumi preview`. It must show **no** replacement of the MySQL server. The server is `protect`ed, so Pulumi
+     would refuse a replacement anyway, but if the preview shows one, stop and contact Pulumi support.
+     It may also show an update to the database subnet that only drops a delegation `etag`, which the refresh
+     recorded. That update is harmless.
+   * `pulumi up`
 
 ## Destroying the stacks
 
