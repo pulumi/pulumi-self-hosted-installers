@@ -72,18 +72,24 @@ func TestStackUpdateForS3CompatibleStorage(t *testing.T) {
 		}
 	}
 
+	orgName := "my-org"
+	createPulumiOrganization(t, orgName)
+	if t.Failed() {
+		t.FailNow()
+	}
+
 	t.Run("StackUpdate", func(t *testing.T) {
 		stackName := "dev"
 		runStackUpdate(t, stackName)
 	})
 
 	t.Run("StackUpdateWithPolicyPack", func(t *testing.T) {
-		orgName := publishPolicyPack(t)
-		if orgName == "" || t.Failed() {
+		publishPolicyPack(t, orgName)
+		if t.Failed() {
 			t.FailNow()
 		}
 
-		fqsn := auto.FullyQualifiedStackName(orgName, testApp, "dev")
+		fqsn := auto.FullyQualifiedStackName(orgName, testApp, "dev-with-policy")
 		runStackUpdate(t, fqsn)
 	})
 }
