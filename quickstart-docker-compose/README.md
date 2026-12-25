@@ -24,3 +24,8 @@ defaults to `arm64`). Then pass the override file with the base file, e.g.
 ```bash
 ./scripts/run-ee.sh -f ./all-in-one/docker-compose.yml -f ./all-in-one/docker-compose.override.yml
 ```
+
+## First sign-in
+
+After signing up on a new install, create an organization in the console. A new user doesn't belong to one, and a
+stack can't be created without it.
