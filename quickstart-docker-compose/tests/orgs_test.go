@@ -24,6 +24,15 @@ type createOrganizationRequest struct {
 	// Other fields have been intentionally omitted for testing.
 }
 
-func createPulumiOrganization(t *testing.T, req createOrganizationRequest) {
+func createPulumiOrganization(t *testing.T, name string) {
+	req := createOrganizationRequest{
+		Product:  "enterprise",
+		Interval: "year",
+		// Enterprise subscriptions require a minimum of 10 units.
+		MaxUnits:         10,
+		OrgName:          name,
+		IdentityProvider: "Pulumi",
+		BackingOrgName:   name,
+	}
 	assertRequestWithBodySuccess(t, http.MethodPost, "/console/actions/new-organization", req, http.StatusOK)
 }
