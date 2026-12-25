@@ -196,7 +196,7 @@ The Pulumi services operate in AWS Elastic Container Service (ECS) with the foll
     consoleTaskCpu - ECS Task level CPU. Default is 256mb.
     consoleContainerCpu - CPU alloted to the Pulumi UI Container. Defaults to Task CPU amount.
     consoleContainerMemoryReservation - Memory reserved for the Pulumi UI Container. Defaults to Task memory amount.
-    consoleHideEmailLogin - See HIDE_EMAIL_LOGIN UI env variable.
+    consoleHideEmailLogin - See HIDE_EMAIL_LOGIN UI env variable. Does not hide email signup: set consoleHideEmailSignup for that.
     consoleHideEmailSignup - See HIDE_EMAIL_SIGNUP UI env variable.
 
     smtpServer - Fully qualified address of SMTP server.
