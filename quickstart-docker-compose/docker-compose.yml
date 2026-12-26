@@ -13,7 +13,7 @@ services:
   api:
     ports:
       - "8080:8080"
-    image: "pulumi/service:latest@sha256:0a1a005add786354bedef1dffea3d96552c7ea761ffef2463f408512b4df5683"
+    image: "pulumi/service:latest@sha256:7da748bad01148b3cf929c22fb4363557868de15ebd2922748537f15cfa46dc3"
     env_file: service_vars.env
     environment:
       PULUMI_LICENSE_KEY: ${PULUMI_LICENSE_KEY}
@@ -109,7 +109,7 @@ services:
   console:
     ports:
       - "3000:3000"
-    image: "pulumi/console:latest@sha256:b57b685f68b1592fc64f10d71cfe6aaa861ff1c426cb45e17db0a8c81957c6cd"
+    image: "pulumi/console:latest@sha256:f76284ee28b34a3ab290efd2c006ea87ab2cc65c678bfe4bd9713b177862faee"
     networks:
       - pulumi-services
     env_file: console_vars.env
