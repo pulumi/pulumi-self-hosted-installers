@@ -46,6 +46,7 @@ export = async () => {
         dbSubnetId: network.dbSubnetId,
         aksSubnetId: network.subnetId,
         vnetId: network.vnetId,
+        serverVersion: config.dbServerVersion,
         tags: config.baseTags,
     });
 
