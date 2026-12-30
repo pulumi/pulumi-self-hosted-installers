@@ -106,7 +106,7 @@ func NewConfig(ctx *pulumi.Context) (*ConfigArgs, error) {
 
 	// allow a provided white list of cidrs to be applied on the public load balancer
 	// we assume 0.0.0.0/0 if none is provided
-	appConfig.GetObject("whiteListCideBlocks", &resource.WhiteListCidrBlocks)
+	appConfig.GetObject("whiteListCidrBlocks", &resource.WhiteListCidrBlocks)
 
 	// gather values for our API and UI (console) services
 	hydrateApiValues(appConfig, &resource)
