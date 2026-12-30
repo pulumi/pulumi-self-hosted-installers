@@ -22,6 +22,7 @@ Version ID | Date | K8s Version Supported | Note
 4.0 | March, 2026 | 1.34.0 | Add support for new env vars to enable V2 DB schema. **DO NOT USE THIS VERSION OF THE INSTALLER FOR AN EXISTING INSTALL. CONTACT PULUMI SUPPORT TO MIGRATE THE DB FIRST.**
 4.1 | September, 2026 | 1.34.0 | Moves the 25-insights search cluster from OpenSearch 2.x to 3.7.0. Existing installs must follow the OpenSearch upgrade procedure below.
 4.2 | December, 2026 | 1.34.0 | Post-quantum TLS on the ALBs, an ECDSA P-384 ACM certificate and an RSA-4096 SAML key.
+4.3 | December, 2026 | 1.34.0 | Adds the `dbVersion` setting to 20-database, allowing Aurora MySQL 8.4. Existing installs stay on 8.0 until upgraded; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84).
 
 ## How to Use
 
@@ -223,6 +224,56 @@ Once the 25-insights pods are running again (`kubectl -n pulumi-service get pods
 resources page will be empty until the search cluster is repopulated, so an admin should go to Settings->Self-hosted
 and reindex it:
 [Re-index opensearch](https://www.pulumi.com/docs/pulumi-cloud/admin/self-hosted/components/search/#backfilling-data)
+
+## Upgrading MySQL 8.0 -> 8.4
+
+The `dbVersion` setting (in the 20-database stack) selects the Aurora MySQL major version: `8.0` (the default, engine
+`8.0.mysql_aurora.3.12.0`) or `8.4` (engine `8.4.mysql_aurora.8.4.12`). New installs should use `8.4`. Changing the setting
+on an existing install does not upgrade the cluster: `pulumi up` fails with `The AllowMajorVersionUpgrade flag must be
+present when upgrading to a new major version` and the cluster stays on 8.0. Aurora major upgrades run outside Pulumi,
+and the stack is then brought in line with the result. Aurora MySQL version 3 (8.0) has standard support until
+April 30, 2028. See the
+[Aurora release calendar](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html).
+
+1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260922-5480-signed` or later. Older images
+   work against 8.0 but not 8.4. Deploy that tag or newer and check that the service is healthy before going on.
+1. **Take a snapshot** of the Aurora cluster. The upgrade cannot be undone. To roll back, restore the snapshot to a
+   new cluster.
+1. **Upgrade the cluster**, in one of two ways. Both keep the cluster's endpoints, so nothing else needs to change.
+   See [Aurora MySQL major version upgrades](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Updates.MajorVersionUpgrade.html).
+   - **In place.** The database is unavailable while the upgrade runs. `pulumi stack --show-ids` lists the
+     cluster's identifier.
+
+     ```bash
+     aws rds modify-db-cluster --db-cluster-identifier <cluster id> \
+       --engine-version 8.4.mysql_aurora.8.4.12 --allow-major-version-upgrade \
+       --db-cluster-parameter-group-name default.aurora-mysql8.4 \
+       --db-instance-parameter-group-name default.aurora-mysql8.4 \
+       --apply-immediately
+     ```
+
+   - **Blue/green deployment**, for a short switchover instead of the full upgrade time. AWS needs binary logging on
+     the source cluster, and the installer leaves the cluster on the default cluster parameter group, so first create a
+     custom `aurora-mysql8.0` DB cluster parameter group with `binlog_format=ROW`, attach it to the cluster, and reboot
+     the writer so it picks the group up. Pulumi doesn't set the cluster parameter group, so this causes no diff. Then
+     create the deployment with `--target-engine-version 8.4.mysql_aurora.8.4.12`,
+     `--target-db-cluster-parameter-group-name default.aurora-mysql8.4` and
+     `--target-db-parameter-group-name default.aurora-mysql8.4`, and switch over. Before the next step, delete the old
+     cluster and its instances, which AWS renamed with an `-old1` suffix. Those instances still use the installer's
+     8.0-family parameter group, which `pulumi up` can't delete while they exist. See
+     [creating a blue/green deployment](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/blue-green-deployments-creating.html).
+1. **Update the stack to match.** From 20-database:
+   - `pulumi config set dbVersion 8.4`
+   - `pulumi refresh`, so the stack's state records the new engine version.
+   - `pulumi preview`. It should replace only the instance parameter group, which moves to the `aurora-mysql8.4`
+     family, and update the cluster instances to use it. It must **not** replace the cluster or its instances.
+     Those are `protect`ed, so Pulumi would refuse anyway, but if the preview shows a replacement, stop and contact
+     Pulumi support.
+   - `pulumi up`
+   - Reboot each cluster instance, readers before the writer
+     (`aws rds reboot-db-instance --db-instance-identifier <instance id>`). An instance only starts using the new
+     parameter group, with its slow-query log and strict `sql_mode`, after a reboot. Until then RDS shows the group
+     as `pending-reboot`.
 
 ## Architecture Diagrams
 

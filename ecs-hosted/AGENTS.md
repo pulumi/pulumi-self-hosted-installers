@@ -12,7 +12,7 @@ the table and `ts/README.md` "Divergence from Go").
 | Module system | `package.json` per stage | `go.mod` at `go/` root; `dns/` has its own `go.mod` |
 | Stages | `infrastructure/`, `application/`, `dns/` | same |
 | Private mode | Opt-in in all 3 stages; fully internal ALBs, no public subnets | Partial: public ALB stays, internal NLB for the API |
-| Unit tests | `ts/test/` (`setMocks`, `npm test`, flag-off parity with master) | `common/utils_test.go` (ARN partition logic) |
+| Unit tests | `ts/test/` (`setMocks`, `npm test`, flag-off parity with master) | `common/utils_test.go` (ARN partition logic), `infrastructure/config_test.go` (dbVersion mapping) |
 
 ## Deployment sequence (both implementations)
 
@@ -53,7 +53,7 @@ China regions, IAM policy ARNs use different prefixes:
 
 - Format: `go fmt ./...`
 - Vet: `go vet ./...`
-- Unit tests: `go test ./common/` (tests ARN partition logic)
+- Unit tests: `go test ./common/ ./infrastructure/` (ARN partition logic, infrastructure config)
 - DNS stage: `cd dns && go test ./...`
 
 ## Forbidden actions
@@ -73,7 +73,7 @@ China regions, IAM policy ARNs use different prefixes:
 | Changed | Run |
 | --- | --- |
 | Any `.ts` file | `tsc --noEmit` from that stage directory, and `npm test` from `ts/` |
-| Any `.go` file | `go fmt ./... && go vet ./... && go test ./common/` from `ecs-hosted/go/` |
+| Any `.go` file | `go fmt ./... && go vet ./... && go test ./common/ ./infrastructure/` from `ecs-hosted/go/` |
 | `go/common/utils.go` | `go test ./common/` from `ecs-hosted/go/` (ARN partition tests) |
 | `go/go.mod` | `go mod tidy` and commit `go.sum` |
 | `go/dns/go.mod` | `cd dns && go mod tidy` and commit `dns/go.sum` |
