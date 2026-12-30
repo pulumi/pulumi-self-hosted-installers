@@ -80,7 +80,7 @@ Optional settings (will use default values if not set)
 1. `pulumi config set dbInstanceType {GCP SQL DB instance type}` - uses "db-g1-small" if not set
 1. `pulumi config set dbUser {user name for SQL DB}` - uses "pulumiadmin" if not set
 1. `pulumi config set dbVersion 8.4` - the MySQL major version, `8.0` (the default) or `8.4`. New installs should
-   use `8.4`, which needs a service image tag of `20260922-5480-signed` or later. On an existing install, changing
+   use `8.4`, which needs a service image tag of `20260924-5487-signed` or later. On an existing install, changing
    this upgrades the database; see [Upgrading MySQL 8.0 -> 8.4](#upgrading-mysql-80---84) first.
 1. `pulumi config set dbEdition ENTERPRISE_PLUS` - the Cloud SQL edition, `ENTERPRISE` or `ENTERPRISE_PLUS`. Unset on 8.0;
    on 8.4 it defaults to `ENTERPRISE`, which supports the default `db-g1-small` tier. Enterprise Plus needs a
@@ -197,7 +197,7 @@ Cloud SQL upgrades the instance in place: the data, instance name and IP address
 03-application need no changes. The service is unavailable while the upgrade runs, and the upgrade cannot be undone.
 Cloud SQL takes a backup before and after the upgrade. To roll back, restore the pre-upgrade backup to a new instance.
 
-1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260922-5480-signed` or later. Older images
+1. **Upgrade the service first.** MySQL 8.4 needs service image tag `20260924-5487-signed` or later. Older images
    work against 8.0 but not 8.4. In 03-application, set `imageTag` to that tag or newer, run `pulumi up`, and check that
    the service is healthy before going on.
 1. **Check that the instance is ready.** Follow the prerequisites in
