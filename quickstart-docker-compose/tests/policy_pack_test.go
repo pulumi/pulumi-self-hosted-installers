@@ -10,22 +10,7 @@ import (
 	ptesting "github.com/pulumi/pulumi/sdk/v3/go/common/testing"
 )
 
-func publishPolicyPack(t *testing.T) string {
-	newOrgReq := createOrganizationRequest{
-		Product:  "enterprise",
-		Interval: "year",
-		// Enterprise subscriptions require a minimum of 10 units.
-		MaxUnits:         10,
-		OrgName:          "my-org",
-		IdentityProvider: "Pulumi",
-		BackingOrgName:   "my-org",
-	}
-	createPulumiOrganization(t, newOrgReq)
-	// Stop going any further if creating the organization has failed.
-	if t.Failed() {
-		return ""
-	}
-
+func publishPolicyPack(t *testing.T, testOrgName string) {
 	testPolicyPack := "test-policy-pack"
 	testPolicyPackPath := path.Join(".", testPolicyPack)
 
@@ -37,7 +22,6 @@ func publishPolicyPack(t *testing.T) string {
 		t.Fatalf("Error running npm ci command: %v", npmErr)
 	}
 
-	testOrgName := newOrgReq.OrgName
 	// Pack and push a Policy Pack for the organization.
 	stdout, stderr, npmErr := testEnv.GetCommandResults("pulumi", "policy", "publish", testOrgName)
 	if npmErr != nil {
@@ -52,6 +36,4 @@ func publishPolicyPack(t *testing.T) string {
 	}
 	reqPath := fmt.Sprintf("orgs/%s/policygroups/%s", testOrgName, apitype.DefaultPolicyGroup)
 	assertRequestWithBodySuccess(t, http.MethodPatch, reqPath, req, http.StatusNoContent)
-
-	return testOrgName
 }
