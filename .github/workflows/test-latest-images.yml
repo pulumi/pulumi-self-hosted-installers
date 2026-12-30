@@ -23,6 +23,18 @@ name: Test latest images
 
 jobs:
   s3-test:
+    # The 8.0 leg keeps the bare job name, which the master ruleset requires.
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mysql: '8.0'
+            check: s3-test
+            compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml'
+          - mysql: '8.4'
+            check: s3-test (mysql 8.4)
+            compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml -f ./quickstart-docker-compose/all-in-one/docker-compose.mysql84.yml'
 
     runs-on: ubuntu-latest
     env:
@@ -117,7 +129,8 @@ jobs:
       - uses: ./.github/actions/run-self-hosted
         timeout-minutes: 5
         with:
-          compose-args: '-f ./quickstart-docker-compose/all-in-one/docker-compose.yml'
+          compose-args: ${{ matrix.compose-args }}
+          expected-mysql-version: ${{ matrix.mysql }}
 
       - name: Run integration tests
         run: go test ./quickstart-docker-compose/tests/... -v --tags=s3
@@ -126,6 +139,6 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         if: ${{ always() }}
         with:
-          name: service-log
+          name: service-log-mysql-${{ matrix.mysql }}
           path: ${{ env.SERVICE_LOG }}
           overwrite: true
